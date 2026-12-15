@@ -310,3 +310,7 @@ Content Collections runs during `next build`. Routes are statically generated.
 ## License
 
 Private — replace with your preferred license.
+
+## Notes
+
+- Last checked: 2026-12-15 (push test from Claude)
