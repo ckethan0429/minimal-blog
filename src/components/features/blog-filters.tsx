@@ -7,6 +7,18 @@ import { cn } from "@/lib/utils";
 import { PostCard, type PostCardData } from "@/components/post-card";
 import { useLocale } from "@/components/locale-provider";
 
+const tagChipBase =
+  "rounded-full border px-3 py-1 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background";
+
+function tagChipClass(selected: boolean) {
+  return cn(
+    tagChipBase,
+    selected
+      ? "border-foreground bg-foreground text-background"
+      : "border-border text-muted-foreground hover:text-foreground",
+  );
+}
+
 type BlogFiltersProps = {
   posts: PostCardData[];
   tags: string[];
@@ -66,7 +78,7 @@ export function BlogFilters({ posts, tags }: BlogFiltersProps) {
         <div className="space-y-4 border-b border-border/70 pb-8">
           {features.search ? (
             <label className="block">
-              <span className="sr-only">Search posts</span>
+              <span className="sr-only">{t.common.searchPosts}</span>
               <input
                 id="blog-search"
                 type="search"
@@ -83,17 +95,16 @@ export function BlogFilters({ posts, tags }: BlogFiltersProps) {
           ) : null}
 
           {features.tagFilter && tags.length > 0 ? (
-            <ul className="flex flex-wrap gap-2" aria-label="Filter by tag">
+            <ul
+              className="flex flex-wrap gap-2"
+              aria-label={t.common.filterByTag}
+            >
               <li>
                 <button
                   type="button"
+                  aria-pressed={!activeTag}
                   onClick={() => updateParams({ tag: null })}
-                  className={cn(
-                    "rounded-full border px-3 py-1 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
-                    !activeTag
-                      ? "border-foreground bg-foreground text-background"
-                      : "border-border text-muted-foreground hover:text-foreground",
-                  )}
+                  className={tagChipClass(!activeTag)}
                 >
                   {t.common.allTags}
                 </button>
@@ -104,15 +115,11 @@ export function BlogFilters({ posts, tags }: BlogFiltersProps) {
                   <li key={tag}>
                     <button
                       type="button"
+                      aria-pressed={selected}
                       onClick={() =>
                         updateParams({ tag: selected ? null : tag })
                       }
-                      className={cn(
-                        "rounded-full border px-3 py-1 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
-                        selected
-                          ? "border-foreground bg-foreground text-background"
-                          : "border-border text-muted-foreground hover:text-foreground",
-                      )}
+                      className={tagChipClass(selected)}
                     >
                       {tag}
                     </button>
