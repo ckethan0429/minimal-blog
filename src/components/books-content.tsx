@@ -39,6 +39,7 @@ export function BooksContent({ books }: BooksContentProps) {
                     alt={title}
                     width={652}
                     height={488}
+                    sizes="240px"
                     className="rounded-lg border border-border/70"
                   />
                 </div>

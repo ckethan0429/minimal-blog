@@ -20,6 +20,7 @@ import {
   getPostCoverUrl,
   getPublishedPosts,
   getRelatedPosts,
+  type Post,
 } from "@/lib/posts";
 import { breadcrumbJsonLd, buildPageMetadata } from "@/lib/seo";
 import { features } from "@/lib/features";
@@ -27,6 +28,16 @@ import { features } from "@/lib/features";
 type PageProps = {
   params: Promise<{ slug: string }>;
 };
+
+/**
+ * Client components (PostHeader, AdjacentPosts, RelatedPosts) never read the
+ * raw body (`content`) or compiled MDX (`mdx`), but every prop passed to a
+ * client component is serialized into the RSC payload / inline HTML. Blank
+ * those two heavy fields so each post isn't shipped up to 6 extra times.
+ */
+function withoutBody<T extends Post | null>(post: T): T {
+  return post ? { ...post, content: "", mdx: "" } : post;
+}
 
 export async function generateStaticParams() {
   return getPublishedPosts().map((post) => ({ slug: post.slug }));
@@ -65,8 +76,10 @@ export default async function BlogPostPage({ params }: PageProps) {
     notFound();
   }
 
-  const { previous, next } = getAdjacentPosts(slug);
-  const related = getRelatedPosts(slug, 3);
+  const adjacent = getAdjacentPosts(slug);
+  const previous = withoutBody(adjacent.previous);
+  const next = withoutBody(adjacent.next);
+  const related = getRelatedPosts(slug, 3).map(withoutBody);
   const jsonLd = [
     buildArticleJsonLd(post),
     breadcrumbJsonLd([
@@ -110,7 +123,7 @@ export default async function BlogPostPage({ params }: PageProps) {
         <article itemScope itemType="https://schema.org/BlogPosting">
           <meta itemProp="headline" content={post.title} />
           <meta itemProp="datePublished" content={formatDateISO(post.date)} />
-          <PostHeader post={post} />
+          <PostHeader post={withoutBody(post)} />
           <TableOfContents items={post.toc} />
           <div itemProp="articleBody">
             <Prose code={post.mdx} />
