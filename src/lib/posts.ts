@@ -115,6 +115,16 @@ export function readingTimeDuration(minutes: number): string {
   return `PT${Math.max(1, minutes)}M`;
 }
 
+/**
+ * Posts are single-language (KO or EN as authored). Infer from Hangul in the
+ * title/description so structured data does not label Korean posts as en-US.
+ */
+export function detectPostLanguage(post: Pick<Post, "title" | "description">) {
+  return /[\uAC00-\uD7A3]/.test(`${post.title} ${post.description}`)
+    ? "ko-KR"
+    : "en-US";
+}
+
 export function buildArticleJsonLd(post: Post) {
   const cover = getPostCoverUrl(post);
   const url = absoluteUrl(post.url);
@@ -130,7 +140,7 @@ export function buildArticleJsonLd(post: Post) {
     timeRequired: readingTimeDuration(post.readingTime.minutes),
     keywords: post.tags,
     articleSection: post.tags[0],
-    inLanguage: "en-US",
+    inLanguage: detectPostLanguage(post),
     author: {
       "@type": "Person",
       name: siteConfig.author.name,
