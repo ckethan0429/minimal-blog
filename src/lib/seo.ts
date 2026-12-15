@@ -18,6 +18,22 @@ type BuildPageMetadataInput = {
 };
 
 /**
+ * Site-wide fallback OG image (served by `src/app/opengraph-image.tsx`).
+ *
+ * A page-level `openGraph` object replaces the inherited one, and metadata
+ * image files only attach to their own route segment. Without this fallback,
+ * pages in sub-folders without their own `opengraph-image` (e.g. /blog,
+ * /about, /projects, /books) would ship no og:image / twitter:image at all.
+ * Articles are excluded so `blog/[slug]/opengraph-image.tsx` still applies.
+ */
+const DEFAULT_OG_IMAGE = {
+  url: absoluteUrl("/opengraph-image"),
+  width: 1200,
+  height: 630,
+  alt: siteConfig.title,
+};
+
+/**
  * Consistent Metadata for App Router pages (canonical, OG, Twitter, robots).
  */
 export function buildPageMetadata({
@@ -40,7 +56,9 @@ export function buildPageMetadata({
           url: img.url.startsWith("http") ? img.url : absoluteUrl(img.url),
           alt: img.alt ?? title,
         }))
-      : undefined;
+      : type === "website"
+        ? [DEFAULT_OG_IMAGE]
+        : undefined;
 
   return {
     title: absoluteTitle ? { absolute: title } : title,
