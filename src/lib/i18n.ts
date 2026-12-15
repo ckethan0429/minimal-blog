@@ -108,6 +108,7 @@ type Messages = {
     noPostsFilter: string;
     noProjects: string;
     searchPosts: string;
+    filterByTag: string;
     allTags: string;
     previous: string;
     next: string;
@@ -228,6 +229,7 @@ export const messages: Record<Locale, Messages> = {
       noPostsFilter: "조건에 맞는 글이 없습니다.",
       noProjects: "등록된 프로젝트가 없습니다.",
       searchPosts: "글 검색…",
+      filterByTag: "태그로 필터",
       allTags: "전체",
       previous: "이전",
       next: "다음",
@@ -380,6 +382,7 @@ export const messages: Record<Locale, Messages> = {
       noPostsFilter: "No posts match your filters.",
       noProjects: "No projects listed yet.",
       searchPosts: "Search posts…",
+      filterByTag: "Filter by tag",
       allTags: "All",
       previous: "Previous",
       next: "Next",
