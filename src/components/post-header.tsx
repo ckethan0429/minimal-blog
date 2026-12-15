@@ -59,7 +59,7 @@ export function PostHeader({ post }: PostHeaderProps) {
             src={post.cover}
             alt=""
             fill
-            priority
+            preload
             className="object-cover"
             sizes="(max-width: 672px) 100vw, 672px"
           />
